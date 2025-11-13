@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: redyra_db
+    restart: always
+    environment:
+      POSTGRES_USER: redyra
+      POSTGRES_PASSWORD: redyra
+      POSTGRES_DB: redyra
+    ports:
+      - "5435:5432" # mapeia a 5432 interna para 5433 local
+    volumes:
+      - redyra_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: redyra_app
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://redyra:redyra@db:5432/redyra
+      BASE_URL: http://localhost:3000
+      PORT: 3000
+      DB_SSL: false
+    ports:
+      - "3000:3000"
+    command: ["npm", "start"]
+
+volumes:
+  redyra_data:
+
